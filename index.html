@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบ: ลำดับเหตุการณ์ปฏิกิริยาแสง</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background: linear-gradient(135deg, #10b981, #14b8a6); min-height: 100vh; }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .hidden { display: none; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- หน้าปก (Start Screen) -->
+    <div id="start-screen" class="glass-panel w-full max-w-4xl overflow-hidden flex flex-col md:flex-row">
+        <div class="md:w-1/2 bg-[url('https://images.unsplash.com/photo-1533460004989-cef01064af7e?auto=format&fit=crop&q=80')] bg-cover bg-center h-64 md:h-auto relative">
+            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center p-6 text-center">
+                <h1 class="text-4xl font-bold text-white drop-shadow-lg">Light-Dependent Reactions</h1>
+            </div>
+        </div>
+        <div class="md:w-1/2 p-8 md:p-12 flex flex-col justify-center items-center text-center">
+            <span class="bg-emerald-100 text-emerald-800 text-sm font-semibold px-3 py-1 rounded-full mb-4">ชีววิทยา ม.ปลาย</span>
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">แบบทดสอบลำดับเหตุการณ์ปฏิกิริยาแสง</h2>
+            <p class="text-gray-600 mb-8">ทบทวนความเข้าใจเกี่ยวกับการดูดกลืนแสง การแตกตัวของน้ำ และห่วงโซ่การถ่ายทอดอิเล็กตรอน (จำนวน 10 ข้อ)</p>
+            
+            <div class="w-full max-w-xs mb-6">
+                <label for="studentName" class="block text-left text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล (สำหรับบันทึกคะแนน)</label>
+                <input type="text" id="studentName" placeholder="ระบุชื่อของคุณ..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
+            </div>
+
+            <button onclick="startQuiz()" class="w-full max-w-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+                เริ่มทำแบบทดสอบ
+            </button>
+        </div>
+    </div>
+
+    <!-- หน้าทำแบบทดสอบ (Quiz Screen) -->
+    <div id="quiz-screen" class="glass-panel w-full max-w-2xl p-6 md:p-10 hidden">
+        <div class="flex justify-between items-center mb-6">
+            <span class="text-gray-500 font-semibold" id="question-progress">ข้อ 1 / 10</span>
+            <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-sm font-bold" id="score-display">คะแนน: 0</span>
+        </div>
+        
+        <h3 id="question-text" class="text-xl font-bold text-gray-800 mb-6 min-h-[4rem]">คำถามจะแสดงที่นี่</h3>
+        
+        <div id="choices-container" class="space-y-3">
+            <!-- ตัวเลือกจะถูกสร้างด้วย JavaScript -->
+        </div>
+    </div>
+
+    <!-- หน้าสรุปผล (Result Screen) -->
+    <div id="result-screen" class="glass-panel w-full max-w-md p-8 text-center hidden">
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">สรุปคะแนนของคุณ</h2>
+        <p id="result-name" class="text-emerald-600 font-semibold mb-6">ชื่อผู้ทดสอบ</p>
+        
+        <div class="relative w-40 h-40 mx-auto mb-6">
+            <svg class="w-full h-full" viewBox="0 0 36 36">
+                <path class="text-gray-200" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="score-circle" class="text-emerald-500" stroke-width="3" stroke-dasharray="0, 100" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="final-score" class="text-4xl font-bold text-gray-800">0</span>
+                <span class="text-sm text-gray-500">จาก 10</span>
+            </div>
+        </div>
+        
+        <p id="saving-status" class="text-sm text-blue-600 font-semibold mb-6 animate-pulse">กำลังบันทึกคะแนนลง Google Sheets...</p>
+        
+        <button onclick="location.reload()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+            กลับหน้าแรก
+        </button>
+    </div>
+
+    <script>
+        // ลิงก์ Google Sheets ของคุณ (ใส่ให้แล้วเรียบร้อย)
+        const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxCpvyurmuWw6xn8ynlx3v_Wt6-x-br2fFz7Hjvz3sx5KoBLSRl7PiVFgqAACedjD0Y/exec';
+
+        const questions = [
+            {
+                question: "ระบบแสง (Photosystem) ในข้อใดทำหน้าที่ดูดกลืนพลังงานแสงเป็นลำดับแรกในปฏิกิริยาแบบไม่เป็นวัฏจักร?",
+                choices: ["Photosystem I", "Photosystem II", "Cytochrome complex", "ATP synthase"],
+                answer: 1
+            },
+            {
+                question: "กระบวนการ Photolysis (การแตกตัวของน้ำ) เกิดขึ้นที่ใด และได้ผลิตภัณฑ์ใดบ้าง?",
+                choices: [
+                    "เกิดที่ PS I ได้ $O_2$, $H^+$ และ ATP",
+                    "เกิดที่ PS II ได้ $O_2$, $H^+$ และอิเล็กตรอน ($e^-$)",
+                    "เกิดที่ Cytochrome complex ได้ $H_2O$ และ ATP",
+                    "เกิดที่ Stroma ได้ NADPH และ $O_2$"
+                ],
+                answer: 1
+            },
+            {
+                question: "การถ่ายทอดอิเล็กตรอนจาก Plastoquinone ไปยัง Cytochrome complex ส่งผลสำคัญอย่างไร?",
+                choices: [
+                    "ทำให้เกิดการปั๊มโปรตอน ($H^+$) จากสโตรมาเข้าสู่ลูเมน",
+                    "ทำให้เกิดการสร้าง NADPH ทันที",
+                    "ทำให้น้ำแตกตัวเป็นออกซิเจน",
+                    "ทำให้โปรตอน ($H^+$) ไหลออกไปยังสโตรมา"
+                ],
+                answer: 0
+            },
+            {
+                question: "ตัวพาอิเล็กตรอน Ferredoxin (Fd) จะส่งต่ออิเล็กตรอนให้กับโมเลกุลใดเป็นลำดับสุดท้าย?",
+                choices: ["$O_2$", "Plastocyanin", "$NADP^+$", "ATP synthase"],
+                answer: 2
+            },
+            {
+                question: "อิเล็กตรอนที่เคลื่อนที่เข้าสู่ Photosystem I (PS I) เพื่อทดแทนอิเล็กตรอนที่สูญเสียไป รับมาจากตัวพาอิเล็กตรอนใด?",
+                choices: ["Plastoquinone (Pq)", "Plastocyanin (Pc)", "Ferredoxin (Fd)", "น้ำ ($H_2O$)"],
+                answer: 1
+            },
+            {
+                question: "การสร้าง ATP ในปฏิกิริยาแสง เกิดขึ้นโดยอาศัยพลังงานจากสิ่งใดเป็นหลัก?",
+                choices: [
+                    "พลังงานจากการแตกตัวของน้ำ",
+                    "ความแตกต่างของความเข้มข้นของโปรตอน ($H^+$) ระหว่างลูเมนกับสโตรมา",
+                    "พลังงานจากการรับอิเล็กตรอนของ $NADP^+$",
+                    "พลังงานความร้อนจากแสงอาทิตย์โดยตรง"
+                ],
+                answer: 1
+            },
+            {
+                question: "ข้อใดเรียงลำดับการถ่ายทอดอิเล็กตรอนแบบไม่เป็นวัฏจักร (Non-cyclic electron flow) ได้ถูกต้อง?",
+                choices: [
+                    "น้ำ $\\rightarrow$ PS I $\\rightarrow$ Plastoquinone $\\rightarrow$ Cytochrome $\\rightarrow$ Plastocyanin $\\rightarrow$ PS II $\\rightarrow$ Ferredoxin",
+                    "น้ำ $\\rightarrow$ PS II $\\rightarrow$ Plastocyanin $\\rightarrow$ Cytochrome $\\rightarrow$ Plastoquinone $\\rightarrow$ PS I $\\rightarrow$ $NADP^+$",
+                    "น้ำ $\\rightarrow$ PS II $\\rightarrow$ Plastoquinone $\\rightarrow$ Cytochrome $\\rightarrow$ Plastocyanin $\\rightarrow$ PS I $\\rightarrow$ Ferredoxin $\\rightarrow$ $NADP^+$",
+                    "PS II $\\rightarrow$ น้ำ $\\rightarrow$ Cytochrome $\\rightarrow$ Plastoquinone $\\rightarrow$ Plastocyanin $\\rightarrow$ PS I $\\rightarrow$ Ferredoxin $\\rightarrow$ $NADP^+$"
+                ],
+                answer: 2
+            },
+            {
+                question: "ผลิตภัณฑ์ที่ได้จากปฏิกิริยาแสงทั้งหมดเพื่อนำไปใช้ในวัฏจักรคัลวิน (Calvin cycle) คืออะไร?",
+                choices: ["ATP และ $O_2$", "ATP และ NADPH", "NADPH และ $O_2$", "น้ำ และ ATP"],
+                answer: 1
+            },
+            {
+                question: "ระบบแสง I (PS I) มีศูนย์กลางปฏิกิริยาที่สามารถดูดกลืนแสงได้ดีที่สุดที่ความยาวคลื่นเท่าใด?",
+                choices: ["680 nm (P680)", "700 nm (P700)", "400 nm", "550 nm"],
+                answer: 1
+            },
+            {
+                question: "หากพืชขาดแคลน $NADP^+$ พืชจะปรับตัวโดยใช้การถ่ายทอดอิเล็กตรอนแบบเป็นวัฏจักร (Cyclic electron flow) ซึ่งกระบวนการนี้จะได้ผลิตภัณฑ์ใด?",
+                choices: ["ATP เท่านั้น", "NADPH เท่านั้น", "ATP และ $O_2$", "NADPH และ $O_2$"],
+                answer: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let studentName = "";
+
+        function startQuiz() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            if (nameInput === "") {
+                alert("กรุณาระบุชื่อก่อนเริ่มทำแบบทดสอบครับ");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-progress').innerText = `ข้อ ${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerHTML = q.question;
+            
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+            
+            q.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.innerHTML = choice;
+                btn.className = "w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-emerald-50 hover:border-emerald-300 transition-colors duration-200";
+                btn.onclick = () => checkAnswer(index, btn);
+                choicesContainer.appendChild(btn);
+            });
+
+            // อัปเดตสมการ MathJax ให้แสดงผลสวยงาม
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function checkAnswer(selectedIndex, button) {
+            const correctIndex = questions[currentQuestion].answer;
+            const buttons = document.getElementById('choices-container').children;
+            
+            // ปิดการกดปุ่มอื่นซ้ำ
+            for (let btn of buttons) {
+                btn.onclick = null;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+            }
+
+            if (selectedIndex === correctIndex) {
+                button.classList.remove('hover:bg-emerald-50', 'border-gray-200');
+                button.classList.add('bg-green-100', 'border-green-500', 'text-green-800', 'font-bold');
+                score++;
+                document.getElementById('score-display').innerText = `คะแนน: ${score}`;
+            } else {
+                button.classList.remove('hover:bg-emerald-50', 'border-gray-200');
+                button.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                
+                // ไฮไลต์ข้อที่ถูกให้เห็น
+                buttons[correctIndex].classList.remove('border-gray-200');
+                buttons[correctIndex].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 2000); // หน่วงเวลา 2 วินาทีให้ผู้เรียนดูเฉลยก่อนเปลี่ยนข้อ
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const percentage = (score / questions.length) * 100;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('result-name').innerText = studentName;
+            
+            // แอนิเมชันวงแหวนคะแนน
+            setTimeout(() => {
+                document.getElementById('score-circle').setAttribute('stroke-dasharray', `${percentage}, 100`);
+            }, 100);
+
+            // ส่งข้อมูลไปที่ Google Sheets ของคุณ
+            const payload = {
+                name: studentName,
+                score: score,
+                percentage: percentage
+            };
+
+            fetch(GOOGLE_SHEETS_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                document.getElementById('saving-status').innerText = "✅ บันทึกคะแนนลงชีตสำเร็จแล้ว!";
+                document.getElementById('saving-status').classList.remove('animate-pulse', 'text-blue-600');
+                document.getElementById('saving-status').classList.add('text-green-600');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('saving-status').innerText = "❌ เกิดข้อผิดพลาดในการบันทึกคะแนน";
+                document.getElementById('saving-status').classList.remove('animate-pulse', 'text-blue-600');
+                document.getElementById('saving-status').classList.add('text-red-600');
+            });
+        }
+    </script>
+</body>
+</html>
